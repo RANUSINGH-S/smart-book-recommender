@@ -1,0 +1,8 @@
+*.pkl
+*.csv
+.ipynb_checkpoints/
+app/
+data/
+models/
+notebooks/
+user_data/
