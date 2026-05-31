@@ -26,12 +26,23 @@ HISTORY_PATH = os.path.join(DATA_DIR, "history.json")
 path_books = os.path.join(MODELS_DIR, 'books.pkl')
 path_similarity = os.path.join(MODELS_DIR, 'similarity.pkl')
 
-@st.cache_data(show_spinner="Loading book database...")
+# --- UPDATED LOAD_DATA FUNCTION WITH AUTO-TRAINING FALLBACK ---
+@st.cache_data(show_spinner="Running AI Training Pipeline... Please wait a moment while we build the recommendation matrices.")
 def load_data():
+    # Detect if the model artifacts are missing (as they will be on a fresh cloud instance)
     if not os.path.exists(path_books) or not os.path.exists(path_similarity):
-        st.error(f"❌ Model files missing! Please run 'python app/train.py' in your terminal first.")
-        st.stop()
-        
+        # Locate train.py dynamically
+        train_script = os.path.join(APP_DIR, "train.py")
+        if os.path.exists(train_script):
+            import subprocess
+            import sys
+            # Dynamically execute the training script on the cloud instance container
+            subprocess.run([sys.executable, train_script], check=True)
+        else:
+            st.error("❌ Critical Error: Training pipeline pipeline script ('train.py') not found!")
+            st.stop()
+            
+    # Once generated or verified, safely load the binaries
     with open(path_books, 'rb') as f:
         books_df = pickle.load(f)
         
@@ -40,7 +51,9 @@ def load_data():
         
     return books_df, sim_matrix
 
+# Execute the loader safely
 df, similarity = load_data()
+# -----------------------------------------------------------------
 
 # Ensure popularity tracking index column exists
 if 'popularity_score' not in df.columns:
