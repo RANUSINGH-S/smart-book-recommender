@@ -1,2 +1,6 @@
 .ipynb_checkpoints/
 __pycache__/
+models/*.pkl
+user_data/
+*.json
+embeddings.pkl
